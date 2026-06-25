@@ -1,0 +1,22 @@
+# Núcleo — suficiente para correr la demo offline end-to-end (sin AWS/GPU).
+# Para producción/entrenamiento usa los extras de pyproject.toml:
+#   pip install -e ".[llm]"    # extracción con API de Anthropic
+#   pip install -e ".[aws]"    # Textract, Bedrock, Redshift, pgvector
+#   pip install -e ".[graph]"  # orquestación LangGraph
+#   pip install -e ".[train]"  # entrenamiento en GPU (clasificador, destilación, embeddings)
+#   pip install -e ".[app]"    # demo Streamlit
+pydantic>=2.5
+reportlab>=4.0
+pdfplumber>=0.10
+scikit-learn>=1.3
+numpy>=1.24
+python-dotenv>=1.0
+# --- Dependencias para agentes CrewAI y pipeline activo ---
+crewai>=0.80.0
+groq>=0.11.0
+chromadb>=0.4.0
+fastapi>=0.110.0
+uvicorn>=0.29.0
+python-multipart>=0.0.9
+# groq>=0.11        # ya incluido arriba como requerimiento base
+# sagemaker>=2.230  # opcional: training + deploy en Amazon SageMaker

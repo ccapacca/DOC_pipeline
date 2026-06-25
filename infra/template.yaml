@@ -1,0 +1,162 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Pipeline de Inteligencia Documental — orquestación de producción.
+  Patrón de referencia AWS para IDP: S3 -> EventBridge -> Step Functions, con
+  Textract (OCR/forms/tables) -> Bedrock (extracción LLM) -> validación de
+  calidad -> carga a warehouse. Los documentos que fallan validación van a una
+  cola SQS de revisión humana.
+
+  NOTA: las funciones Lambda envuelven los módulos de `src/` (ocr, extraction,
+  validation, warehouse). Empaquétalas con sus dependencias (capas o imágenes de
+  contenedor) antes de desplegar. Este template documenta la arquitectura y es
+  desplegable con `sam deploy --guided` una vez añadido el código de las Lambdas.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 120
+    MemorySize: 1024
+    Environment:
+      Variables:
+        AWS_REGION_NAME: !Ref AWS::Region
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+        WAREHOUSE_DSN: !Ref WarehouseDsn
+
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: anthropic.claude-3-5-sonnet-20241022-v2:0
+    Description: Modelo de Bedrock para extracción (maestro / inferencia online)
+  WarehouseDsn:
+    Type: String
+    NoEcho: true
+    Description: DSN de Redshift/Postgres para la carga
+
+Resources:
+
+  # ---------- Almacenamiento ----------
+  IngestBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      NotificationConfiguration:
+        EventBridgeConfiguration:
+          EventBridgeEnabled: true
+
+  HumanReviewQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600  # 14 días
+      VisibilityTimeout: 300
+
+  # ---------- Lambdas (envuelven src/) ----------
+  OcrFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.ocr_handler.handler
+      CodeUri: functions/
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: ["textract:AnalyzeDocument", "s3:GetObject"]
+              Resource: "*"
+
+  ClassifyExtractFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.extract_handler.handler
+      CodeUri: functions/
+      Timeout: 180
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: ["bedrock:InvokeModel"]
+              Resource: "*"
+
+  ValidateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.validate_handler.handler
+      CodeUri: functions/
+
+  LoadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.load_handler.handler
+      CodeUri: functions/
+
+  # ---------- Orquestación (Step Functions) ----------
+  DocumentStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Type: STANDARD
+      Policies:
+        - LambdaInvokePolicy: { FunctionName: !Ref OcrFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref ClassifyExtractFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref ValidateFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref LoadFunction }
+        - SQSSendMessagePolicy: { QueueName: !GetAtt HumanReviewQueue.QueueName }
+      Definition:
+        Comment: OCR -> extracción -> validación -> (carga | revisión humana)
+        StartAt: OCR
+        States:
+          OCR:
+            Type: Task
+            Resource: !GetAtt OcrFunction.Arn
+            Next: ClassifyExtract
+            Retry:
+              - ErrorEquals: ["States.TaskFailed"]
+                IntervalSeconds: 2
+                MaxAttempts: 3
+                BackoffRate: 2.0
+          ClassifyExtract:
+            Type: Task
+            Resource: !GetAtt ClassifyExtractFunction.Arn
+            Next: Validate
+            Retry:
+              - ErrorEquals: ["States.TaskFailed"]
+                IntervalSeconds: 2
+                MaxAttempts: 2
+                BackoffRate: 2.0
+          Validate:
+            Type: Task
+            Resource: !GetAtt ValidateFunction.Arn
+            Next: RouteChoice
+          RouteChoice:
+            Type: Choice
+            Choices:
+              - Variable: "$.route"
+                StringEquals: "load"
+                Next: Load
+            Default: HumanReview
+          Load:
+            Type: Task
+            Resource: !GetAtt LoadFunction.Arn
+            End: true
+          HumanReview:
+            Type: Task
+            Resource: arn:aws:states:::sqs:sendMessage
+            Parameters:
+              QueueUrl: !Ref HumanReviewQueue
+              MessageBody.$: "$"
+            End: true
+      Events:
+        OnDocumentUpload:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source: ["aws.s3"]
+              detail-type: ["Object Created"]
+              detail:
+                bucket:
+                  name: [!Ref IngestBucket]
+
+Outputs:
+  IngestBucketName:
+    Value: !Ref IngestBucket
+    Description: Sube documentos aquí para disparar el pipeline
+  ReviewQueueUrl:
+    Value: !Ref HumanReviewQueue
+    Description: Cola de revisión humana
+  StateMachineArn:
+    Value: !Ref DocumentStateMachine

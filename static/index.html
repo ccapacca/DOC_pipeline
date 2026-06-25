@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmacia Universal — Análisis Inteligente de Boletas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────────────── -->
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href="/" class="logo">
+      <div class="logo__icon">
+        <svg width="18" height="18" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>
+        </svg>
+      </div>
+      <span class="logo__name">Farmacia Universal <span class="logo__sub">Doc Intelligence</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a href="#upload" class="nav-link">Analizar</a>
+      <a href="#como-funciona" class="nav-link">Cómo funciona</a>
+      <a href="#historial" class="nav-link">Historial</a>
+      <a href="/docs" target="_blank" rel="noopener" class="nav-link nav-link--pill">API Docs ↗</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ── Hero ────────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="container-sm hero__inner">
+    <div class="hero__badge" role="status">
+      <span class="hero__badge-dot" aria-hidden="true"></span>
+      3 Agentes IA · CrewAI + Groq
+    </div>
+    <h1 class="hero__title">
+      Análisis inteligente<br>de <span>boletas farmacéuticas</span>
+    </h1>
+    <p class="hero__desc">
+      Sube un PDF de boleta y nuestro pipeline de 3 agentes extrae medicamentos,
+      detecta patrones de compra y genera recomendaciones de negocio en segundos.
+    </p>
+    <a href="#upload" class="hero__cta">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+      </svg>
+      Analizar boleta ahora
+    </a>
+
+    <!-- Agent pipeline strip -->
+    <div class="agent-strip" role="list" aria-label="Etapas del pipeline">
+      <div class="agent-step" role="listitem">
+        <div class="agent-step__num" style="background:#2563EB;color:#fff;">1</div>
+        <span class="agent-step__label">Extracción</span>
+      </div>
+      <span class="agent-arrow" aria-hidden="true">→</span>
+      <div class="agent-step" role="listitem">
+        <div class="agent-step__num" style="background:#10B981;color:#fff;">2</div>
+        <span class="agent-step__label">Análisis</span>
+      </div>
+      <span class="agent-arrow" aria-hidden="true">→</span>
+      <div class="agent-step" role="listitem">
+        <div class="agent-step__num" style="background:#F59E0B;color:#fff;">3</div>
+        <span class="agent-step__label">Insights</span>
+      </div>
+      <span class="agent-arrow" aria-hidden="true">→</span>
+      <div class="agent-step" role="listitem">
+        <div class="agent-step__num" style="background:#8B5CF6;color:#fff;">✓</div>
+        <span class="agent-step__label">JSON listo</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Upload ───────────────────────────────────────────────────────────────── -->
+<section id="upload" class="section section--alt">
+  <div class="container-sm">
+    <div class="upload-card">
+      <div class="upload-card__header">
+        <div class="upload-card__icon" aria-hidden="true">
+          <svg width="20" height="20" fill="none" stroke="#2563EB" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+          </svg>
+        </div>
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#0f172a;margin:0 0 3px;">Subir boleta para análisis</h2>
+          <p style="font-size:13px;color:#94a3b8;margin:0;">PDF · máx. 10 MB · procesado con 3 agentes IA</p>
+        </div>
+      </div>
+      <div class="upload-card__body">
+        <!-- Drop Zone -->
+        <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Zona de carga. Haz clic o arrastra un PDF aquí">
+          <div id="drop-msg">
+            <div class="drop-zone__icon" aria-hidden="true">
+              <svg width="44" height="44" fill="none" stroke="#cbd5e1" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+            </div>
+            <p class="drop-zone__title">Arrastra tu PDF aquí o <span class="drop-zone__link">haz clic para seleccionar</span></p>
+            <p class="drop-zone__sub">Solo archivos PDF · Máximo 10 MB</p>
+          </div>
+          <div class="file-preview" id="file-info" aria-live="polite">
+            <div class="file-preview__icon" aria-hidden="true">
+              <svg width="24" height="24" fill="none" stroke="#ef4444" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+            </div>
+            <div style="text-align:left;">
+              <p id="file-name" class="file-preview__name"></p>
+              <p id="file-size" class="file-preview__meta"></p>
+              <p class="file-preview__ready">✓ Listo para analizar · haz clic para cambiar</p>
+            </div>
+          </div>
+        </div>
+
+        <input type="file" id="file-input" accept=".pdf,application/pdf" style="display:none;" aria-hidden="true">
+        <p id="file-error" style="color:#ef4444;font-size:13px;font-weight:600;margin:10px 0 0;min-height:20px;" role="alert" aria-live="assertive"></p>
+
+        <div class="upload-footer">
+          <button id="upload-btn" class="btn btn-primary" disabled aria-label="Analizar archivo con IA">
+            <div id="upload-spinner" style="display:none;align-items:center;gap:8px;" aria-hidden="true">
+              <svg class="spinner" width="15" height="15" fill="none" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity=".25"/>
+                <path fill="currentColor" opacity=".75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+              </svg>
+              Analizando…
+            </div>
+            <span id="upload-btn-label" style="display:flex;align-items:center;gap:8px;">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+              Analizar con IA
+            </span>
+          </button>
+          <div class="upload-hint">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Procesado en ~30–60 segundos
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Cómo funciona ────────────────────────────────────────────────────────── -->
+<section id="como-funciona" class="section">
+  <div class="container">
+    <div class="section__header">
+      <h2 class="section__title">¿Qué hace el pipeline?</h2>
+      <p class="section__subtitle">Tres agentes especializados procesan cada boleta de forma secuencial y entregan resultados estructurados.</p>
+    </div>
+
+    <div class="benefits-grid">
+      <div class="benefit-card">
+        <div class="benefit-icon" style="background:#eff6ff;" aria-hidden="true">
+          <svg width="22" height="22" fill="none" stroke="#2563EB" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+        </div>
+        <h3 style="font-size:15px;font-weight:700;color:#0f172a;margin:0 0 8px;text-wrap:balance;">Extracción de datos</h3>
+        <p style="font-size:13px;color:#64748b;line-height:1.65;margin:0;">Identifica medicamentos, cantidades, precios y totales desde el PDF con precisión estructurada.</p>
+        <span class="benefit-label" style="background:#eff6ff;color:#2563EB;">Agente 1</span>
+      </div>
+
+      <div class="benefit-card">
+        <div class="benefit-icon" style="background:#f0fdf4;" aria-hidden="true">
+          <svg width="22" height="22" fill="none" stroke="#10B981" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+        </div>
+        <h3 style="font-size:15px;font-weight:700;color:#0f172a;margin:0 0 8px;text-wrap:balance;">Análisis de patrones</h3>
+        <p style="font-size:13px;color:#64748b;line-height:1.65;margin:0;">Detecta combos frecuentes, comportamiento del cliente y tendencias de compra recurrentes.</p>
+        <span class="benefit-label" style="background:#f0fdf4;color:#059669;">Agente 2</span>
+      </div>
+
+      <div class="benefit-card">
+        <div class="benefit-icon" style="background:#fffbeb;" aria-hidden="true">
+          <svg width="22" height="22" fill="none" stroke="#d97706" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+          </svg>
+        </div>
+        <h3 style="font-size:15px;font-weight:700;color:#0f172a;margin:0 0 8px;text-wrap:balance;">Insights de negocio</h3>
+        <p style="font-size:13px;color:#64748b;line-height:1.65;margin:0;">Recomendaciones accionables: oportunidades de stock, combos sugeridos y alertas de precio.</p>
+        <span class="benefit-label" style="background:#fffbeb;color:#92400e;">Agente 3</span>
+      </div>
+
+      <div class="benefit-card">
+        <div class="benefit-icon" style="background:#f5f3ff;" aria-hidden="true">
+          <svg width="22" height="22" fill="none" stroke="#7c3aed" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/>
+          </svg>
+        </div>
+        <h3 style="font-size:15px;font-weight:700;color:#0f172a;margin:0 0 8px;text-wrap:balance;">Sincronizado con MySQL</h3>
+        <p style="font-size:13px;color:#64748b;line-height:1.65;margin:0;">Cada análisis se guarda automáticamente en la base de datos de Farmaciadevoz para consulta posterior.</p>
+        <span class="benefit-label" style="background:#f5f3ff;color:#6d28d9;">MySQL Bridge</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Historial ────────────────────────────────────────────────────────────── -->
+<section id="historial" class="section section--alt">
+  <div class="container">
+    <div class="history-header">
+      <div>
+        <h2 style="font-size:26px;font-weight:800;color:#0f172a;margin:0 0 4px;letter-spacing:-.025em;">Historial local</h2>
+        <p class="history-meta">Guardado en tu navegador · limpia el caché para borrar todo</p>
+      </div>
+      <button onclick="clearHistory()" class="btn btn-ghost" aria-label="Eliminar todo el historial local">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+        </svg>
+        Limpiar historial
+      </button>
+    </div>
+
+    <div class="card">
+      <div id="empty-history" class="empty-state" aria-live="polite">
+        <svg class="empty-state__icon" width="44" height="44" fill="none" stroke="#cbd5e1" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <p class="empty-state__title">Aún no hay análisis</p>
+        <p class="empty-state__sub">Sube tu primer PDF para empezar</p>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table" aria-label="Historial de análisis">
+          <thead>
+            <tr>
+              <th scope="col">Archivo</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Estado</th>
+              <th scope="col" style="text-align:right;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ───────────────────────────────────────────────────────────────── -->
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="footer-logo">
+      <div class="footer-logo__icon" aria-hidden="true">
+        <svg width="14" height="14" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>
+        </svg>
+      </div>
+      <span class="footer-logo__name">Farmacia Universal Doc Intelligence</span>
+    </div>
+    <nav class="footer-links" aria-label="Links de pie de página">
+      <a href="/docs" class="footer-link">API Docs</a>
+      <a href="/health" class="footer-link">Health</a>
+      <span class="footer-copy">© 2026 Farmacia Universal</span>
+    </nav>
+  </div>
+</footer>
+
+<!-- ── Modal ────────────────────────────────────────────────────────────────── -->
+<div id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
+  <div id="modal">
+    <div class="modal-header">
+      <div class="modal-header__info">
+        <h3 id="modal-title-text" class="modal-header__title"></h3>
+        <p id="modal-date" class="modal-header__meta"></p>
+      </div>
+      <button id="modal-close" class="modal-close" aria-label="Cerrar modal">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="tab-nav" role="tablist" aria-label="Secciones del análisis">
+      <button class="tab-btn active" data-tab="extraccion" role="tab" aria-selected="true" aria-controls="modal-body">Extracción</button>
+      <button class="tab-btn" data-tab="analisis" role="tab" aria-selected="false" aria-controls="modal-body">Análisis</button>
+      <button class="tab-btn" data-tab="insights" role="tab" aria-selected="false" aria-controls="modal-body">Insights</button>
+    </div>
+    <div id="modal-body" class="modal-body" role="tabpanel"></div>
+    <div class="modal-footer">
+      <button id="modal-download" class="btn btn-primary" style="background:#10B981;" onclick="downloadCurrent()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        Descargar JSON
+      </button>
+      <button onclick="closeModal()" class="btn btn-secondary">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+<script>
+function clearHistory() {
+  if (!confirm('¿Eliminar todo el historial local?')) return;
+  localStorage.removeItem('dv_analysis_history');
+  state.history = [];
+  renderHistory();
+}
+function downloadCurrent() {
+  if (currentResult) downloadResult(currentResult.id);
+}
+</script>
+</body>
+</html>

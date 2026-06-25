@@ -1,0 +1,5 @@
+peft>=0.12
+trl>=0.10
+bitsandbytes>=0.43
+accelerate>=0.33
+datasets>=2.20
